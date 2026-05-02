@@ -8,6 +8,7 @@ except ImportError:
     print("Ошибка: Пакет notebooklm-mcp-server не установлен.", file=sys.stderr)
     sys.exit(1)
 
+
 def get_client():
     cookie_header = os.environ.get("NOTEBOOKLM_COOKIES", "")
     csrf_token = os.environ.get("NOTEBOOKLM_CSRF_TOKEN", "")
@@ -27,6 +28,7 @@ def get_client():
 
     return NotebookLMClient(cookies=cookies, csrf_token=csrf_token, session_id=session_id)
 
+
 def main():
     try:
         client = get_client()
@@ -35,7 +37,7 @@ def main():
 
         print("Получение списка блокнотов...")
         notebooks = client.list_notebooks()
-        
+
         if not notebooks:
             print("Блокноты не найдены.")
             return
@@ -47,11 +49,12 @@ def main():
             print(f"   Источников: {nb.source_count}")
             print(f"   URL: https://notebooklm.google.com/notebook/{nb.id}")
             print("")
-            
+
     except Exception as e:
         print(f"Ошибка: {e}", file=sys.stderr)
 
+
 if __name__ == "__main__":
-    if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

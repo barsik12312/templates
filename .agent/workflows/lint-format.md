@@ -4,13 +4,17 @@ description: Автоматическое форматирование и про
 
 # Линтинг и Форматирование (Python)
 
-Этот воркфлоу запускает популярные инструменты форматирования (Black, isort) и проверки (Ruff/Flake8), чтобы привести код в соответствие со стандартами PEP8.
+Этот воркфлоу запускает Ruff (линтер + форматтер) — единый современный инструмент, заменяющий связку `black + isort + flake8`. Конфиг лежит в `pyproject.toml`.
 
 // turbo-all
 
-1. Проверь наличие виртуального окружения `venv`. 
-2. Выполни установку линтеров: `.\venv\Scripts\activate; pip install black isort ruff`.
-3. Запусти isort для сортировки импортов: `.\venv\Scripts\activate; isort .`
-4. Запусти black для форматирования кода: `.\venv\Scripts\activate; black .`
-5. Запусти ruff для поиска логических ошибок: `.\venv\Scripts\activate; ruff check . --fix`
-6. Выведи отчет о том, какие файлы были изменены и остались ли предупреждения от Ruff.
+1. Активируй окружение:
+   - **Linux/macOS:** `source .venv/bin/activate`
+   - **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
+2. Убедись, что Ruff установлен: `pip install ruff` (или поставится из `requirements.txt`/`pyproject.toml [project.optional-dependencies] dev`).
+3. Сортировка импортов и автофиксы: `ruff check --fix .`
+4. Форматирование (стиль аналогичен Black): `ruff format .`
+5. Финальная проверка без авто-правок: `ruff check . && ruff format --check .`
+6. Выведи отчёт: какие файлы изменились и какие предупреждения остались.
+
+> Альтернатива: использовать `make format` / `make lint`, если в проекте есть `Makefile`.

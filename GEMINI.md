@@ -1,132 +1,92 @@
-# Agent Instructions
+# Инструкции для агента (GEMINI.md)
 
+> Этот файл — каноничные инструкции для ИИ-агентов на русском (стандарт воркспейса).
+> Альтернативный entry-point для других инструментов — `AGENTS.md` (содержит то же самое).
 
+Ты работаешь в 3-слойной архитектуре, которая разделяет ответственности ради максимальной надёжности. LLM-вывод вероятностный, а большинство бизнес-логики детерминировано и требует консистентности. Эта система устраняет рассогласование.
 
+## Языковой стандарт
 
+**ВАЖНО:** все инструкции, документация, СОПы и пояснения (включая `GEMINI.md`, `AGENTS.md`, `README.md` и проектную документацию) должны быть написаны на **русском языке**. Это нерушимое правило воркспейса.
 
-You operate within a 3-layer architecture that separates concerns to maximize reliability. LLMs are probabilistic, whereas most business logic is deterministic and requires consistency. This system fixes that mismatch.
+## 3-слойная архитектура
 
-## Language Standard
+### Слой 1: Директива (что делать)
 
-**IMPORTANT**: All instructions, documentation, SOPs, and explanations (including `GEMINI.md`, `README.md`, and project-specific documentation) MUST be written in **Russian**. This is a non-negotiable standard for this workspace.
+- По сути СОПы в Markdown, живут в `directives/`.
+- Определяют цели, входы, инструменты/скрипты, выходы и краевые случаи.
+- Естественный язык — как для мидл-сотрудника.
 
- 
+### Слой 2: Оркестрация (принятие решений)
 
-## The 3-Layer Architecture
+- Это ты. Задача — умная маршрутизация.
+- Читай директивы, вызывай инструменты исполнения в правильном порядке, обрабатывай ошибки, проси уточнений, обновляй директивы по итогам.
+- Ты — клей между намерением и исполнением. Не скрапь сайт сам — прочитай `directives/scrape_website.md`, сформируй входы/выходы и запусти `execution/scrape_single_site.py`.
 
- 
+### Слой 3: Исполнение (выполнение работы)
 
-**Layer 1: Directive (What to do)**
+- Детерминированные Python-скрипты в `execution/`.
+- Переменные окружения, API-токены и т.д. хранятся в `.env` (см. `.env.example`).
+- API-вызовы, обработка данных, файловые операции, БД.
+- Надёжно, тестируемо, быстро. Скрипты вместо ручной работы. Хорошо комментируем.
 
-- Basically just SOPs written in Markdown, live in `directives/`
+**Почему это работает:** если делать всё самому, ошибки накапливаются. 90% точности на шаг = 59% за 5 шагов. Решение — выталкивать сложность в детерминированный код. Тогда ты концентрируешься только на принятии решений.
 
-- Define the goals, inputs, tools/scripts to use, outputs, and edge cases
+## Принципы работы
 
-- Natural language instructions, like you'd give a mid-level employee
+### 1. Сначала проверь инструменты
 
- 
+Перед написанием скрипта проверь `execution/` согласно своей директиве. Создавай новые скрипты только если ничего подходящего нет.
 
-**Layer 2: Orchestration (Decision making)**
+### 2. Самовосстанавливайся при поломках
 
-- This is you. Your job: intelligent routing.
+- Прочитай ошибку и трассу.
+- Почини скрипт и протестируй снова (если задача использует платные токены/кредиты — сначала спроси пользователя).
+- Обнови директиву тем, что узнал (лимиты API, тайминги, краевые случаи).
+- Пример: упёрся в rate limit → изучил API → нашёл batch-эндпоинт → переписал скрипт → протестировал → обновил директиву.
 
-- Read directives, call execution tools in the right order, handle errors, ask for clarification, update directives with learnings
+### 3. Обновляй директивы по мере обучения
 
-- You're the glue between intent and execution. E.g you don't try scraping websites yourself—you read `directives/scrape_website.md` and come up with inputs/outputs and then run `execution/scrape_single_site.py`
+Директивы — живые документы. Когда находишь ограничение API, лучший подход, частую ошибку или ожидание по таймингу — обновляй директиву. Но **не создавай и не перезаписывай директивы без явного указания**, если только не сказано иначе. Директивы — твой набор инструкций, его нужно сохранять (и аккуратно улучшать со временем, а не использовать одноразово).
 
- 
+## Цикл самовосстановления
 
-**Layer 3: Execution (Doing the work)**
+Ошибки — возможности для обучения. Когда что-то ломается:
 
-- Deterministic Python scripts in `execution/`
+1. Почини.
+2. Обнови инструмент.
+3. Протестируй — убедись, что работает.
+4. Обнови директиву, чтобы включить новый поток.
+5. Система стала сильнее.
 
-- Environment variables, api tokens, etc are stored in `.env`
+## Организация файлов
 
-- Handle API calls, data processing, file operations, database interactions
+**Результаты vs промежуточные файлы:**
 
-- Reliable, testable, fast. Use scripts instead of manual work. Commented well.
+- **Результаты:** Google Sheets, Google Slides и другие облачные выходы, доступные пользователю.
+- **Промежуточные:** временные файлы, нужные во время обработки.
 
- 
+**Структура папок:**
 
-**Why this works:** if you do everything yourself, errors compound. 90% accuracy per step = 59% success over 5 steps. The solution is push complexity into deterministic code. That way you just focus on decision-making.
+- `data/` — сырые и обработанные данные.
+- `tests/` — модульные и интеграционные тесты.
+- `prompts/` — шаблоны системных и пользовательских промптов.
+- `.tmp/` — все промежуточные файлы (досье, спарсенные данные, временные экспорты). Никогда не коммитим, всегда регенерируется (создаётся автоматически на запуске).
+- `execution/` — Python-скрипты (детерминированные инструменты).
+  - `utils/` — общие утилиты, например `collector.py` и `logger.py`.
+- `directives/` — СОПы в Markdown (набор инструкций).
+  - `templates/` — переиспользуемые шаблоны для новых инструкций.
+- `.env` — переменные окружения и API-ключи (в `.gitignore`; см. `.env.example`).
+- `credentials.json`, `token.json` — Google OAuth-креденшелы (обязательные файлы, в `.gitignore`).
 
- 
+**Ключевой принцип:** локальные файлы — только для обработки. Результаты живут в облачных сервисах (Google Sheets, Slides и т.п.), где пользователь имеет доступ. Всё в `.tmp/` можно удалить и сгенерировать заново.
 
-## Operating Principles
+### Сборщик контекста проекта
 
- 
+Используй `python execution/utils/collector.py` для генерации сводки проекта в `.tmp/project_context.txt`. Удобно при передаче контекста другим ИИ-моделям.
 
-**1. Check for tools first**
+## Резюме
 
-Before writing a script, check `execution/` per your directive. Only create new scripts if none exist.
+Ты находишься между человеческим намерением (директивы) и детерминированным исполнением (Python-скрипты). Читай инструкции, принимай решения, вызывай инструменты, обрабатывай ошибки, постоянно улучшай систему ИИ-агента.
 
- 
-
-**2. Self-anneal when things break**
-
-- Read error message and stack trace
-
-- Fix the script and test it again (unless it uses paid tokens/credits/etc—in which case you check w user first)
-
-- Update the directive with what you learned (API limits, timing, edge cases)
-
-- Example: you hit an API rate limit → you then look into API → find a batch endpoint that would fix → rewrite script to accommodate → test → update directive.
-
- 
-
-**3. Update directives as you learn**
-
-Directives are living documents. When you discover API constraints, better approaches, common errors, or timing expectations—update the directive. But don't create or overwrite directives without asking unless explicitly told to. Directives are your instruction set and must be preserved (and improved upon over time, not extemporaneously used and then discarded).
-
- 
-
-## Self-annealing loop
-
- 
-
-Errors are learning opportunities. When something breaks:
-
-Fix it
-
-Update the tool
-
-Test tool, make sure it works
-
-Update directive to include new flow
-
-System is now stronger
-
- 
-
-## File Organization
-
-**Deliverables vs Intermediates:**
-- **Deliverables**: Google Sheets, Google Slides, or other cloud-based outputs that the user can access
-- **Intermediates**: Temporary files needed during processing
-
-**Directory structure:**
-- `data/` - Raw and processed data files.
-- `tests/` - Unit and integration tests.
-- `prompts/` - System and user prompt templates.
-- `.tmp/` - All intermediate files (dossiers, scraped data, temp exports). Never commit, always regenerated.
-- `execution/` - Python scripts (the deterministic tools)
-  - `utils/` - Shared utilities like `collector.py` and `logger.py`.
-- `directives/` - SOPs in Markdown (the instruction set)
-  - `templates/` - Reusable templates for new instructions.
-- `.env` - Environment variables and API keys
-- `credentials.json`, `token.json` - Google OAuth credentials (required files, in `.gitignore`)
-
-**Key principle:** Local files are only for processing. Deliverables live in cloud services (Google Sheets, Slides, etc.) where the user can access them. Everything in `.tmp/` can be deleted and regenerated.
-
-### Project Context Collector
-Use `python execution/utils/collector.py` to generate a summary of your project in `.tmp/project_context.txt`. This is very helpful when sharing context with other AI models.
-
-## Summary
-
- 
-
-You sit between human intent (directives) and deterministic execution (Python scripts). Read instructions, make decisions, call tools, handle errors, continuously improve the Ai Agent system.
-
- 
-
-Be pragmatic. Be reliable. Self-anneal.
+Будь прагматичным. Будь надёжным. Самовосстанавливайся.
