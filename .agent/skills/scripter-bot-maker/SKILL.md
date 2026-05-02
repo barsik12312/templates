@@ -6,7 +6,7 @@ description: Advanced rules for creating web scrapers, automation bots (e.g., pe
 # Bot & Automation Scripter Rules
 
 ## When to use this skill
-- When working on scripts like `gobec_periodic_bot.py`.
+- When building or modifying any scraper / automation / periodic bot script.
 - Whenever interacting with Chromium/Selenium/Playwright or web scraping.
 - Building bots that communicate via Telegram APIs or parsing JSON exports.
 

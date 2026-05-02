@@ -1,10 +1,14 @@
-pydantic
-python-dotenv
-google-api-python-client
-google-auth-oauthlib
-uvicorn
-fastapi
-httpx
-beautifulsoup4
-selenium
-playwright
+# Прямые зависимости шаблона (запиннены).
+# Полная блокировка всех транзитивных версий — в requirements-lock.txt.
+# Обновлять: `pip install -U -r requirements.txt && pip freeze > requirements-lock.txt`.
+
+beautifulsoup4==4.14.3
+fastapi==0.136.1
+google-api-python-client==2.195.0
+google-auth-oauthlib==1.3.1
+httpx==0.28.1
+playwright==1.59.0
+pydantic==2.13.3
+python-dotenv==1.2.2
+selenium==4.43.0
+uvicorn==0.46.0

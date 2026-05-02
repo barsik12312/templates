@@ -18,9 +18,7 @@ def setup_logger(name=__name__):
     log_file = os.path.join(log_dir, f"{datetime.now().strftime('%Y-%m-%d')}.log")
 
     # Формат сообщений
-    formatter = logging.Formatter(
-        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-    )
+    formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
     # Handler для файла
     fh = logging.FileHandler(log_file, encoding="utf-8")
